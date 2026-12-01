@@ -142,6 +142,7 @@ is_generatable() {
     LANGFUSE_S3_SECRET_KEY | LANGFUSE_CLICKHOUSE_PASSWORD | LANGFUSE_REDIS_AUTH) return 0 ;;
     CALENDSO_ENCRYPTION_KEY | CRON_API_KEY) return 0 ;;
     DATABASE_PASSWORD | BASEROW_JWT_SIGNING_KEY) return 0 ;;
+    CALNODE_ENCRYPTION_KEY | CALNODE_RECOVERY_SECRET) return 0 ;;
   esac
   return 1
 }
@@ -223,6 +224,8 @@ is_placeholder() {
 NEVER_ROTATE=(
   "N8N_ENCRYPTION_KEY"
   "CALENDSO_ENCRYPTION_KEY"
+  "CALNODE_ENCRYPTION_KEY"
+  "CALNODE_RECOVERY_SECRET"
 )
 
 # Is this key one the script must not rotate even on a fresh install?

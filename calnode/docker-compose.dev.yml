@@ -1,0 +1,4 @@
+services:
+  calnode:
+    ports:
+      - ${CALNODE_PORT:-3000}:3000

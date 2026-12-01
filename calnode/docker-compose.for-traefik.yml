@@ -1,0 +1,24 @@
+services:
+  calnode:
+    environment:
+      # Believe X-Forwarded-For from Traefik, so rate limits apply per visitor
+      # instead of to Traefik's address
+      TRUSTED_PROXY_CIDRS: ${TRUSTED_PROXY_CIDRS:-10.0.0.0/8,172.16.0.0/12,192.168.0.0/16}
+    networks:
+      - default
+      - traefik
+    labels:
+      - 'traefik.enable=true'
+      - 'traefik.docker.network=traefik'
+      # Service
+      - 'traefik.http.services.calnode.loadbalancer.server.port=3000'
+      # HTTPS Host
+      - 'traefik.http.routers.calnode.rule=Host(`${DOMAIN}`)'
+      - 'traefik.http.routers.calnode.entrypoints=websecure'
+      - 'traefik.http.routers.calnode.tls=true'
+      - 'traefik.http.routers.calnode.tls.certResolver=webcert'
+      - 'traefik.http.routers.calnode.service=calnode'
+
+networks:
+  traefik:
+    external: true
