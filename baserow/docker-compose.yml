@@ -1,0 +1,85 @@
+services:
+  baserow:
+    # All-in-one image (web app, API, workers, Caddy) using the external db and redis below
+    image: baserow/baserow:${BASEROW_VERSION:-2.4.3}
+    restart: unless-stopped
+    environment:
+      - BASEROW_PUBLIC_URL=${BASEROW_PUBLIC_URL:?set the public URL, for example http://localhost:3080}
+      - SECRET_KEY=${SECRET_KEY:?generate with openssl rand -hex 32}
+      - BASEROW_JWT_SIGNING_KEY=${BASEROW_JWT_SIGNING_KEY:?generate with openssl rand -hex 32}
+      - DATABASE_HOST=db
+      - DATABASE_PORT=5432
+      - DATABASE_NAME=${DATABASE_NAME:-baserow}
+      - DATABASE_USER=${DATABASE_USER:-baserow}
+      - DATABASE_PASSWORD=${DATABASE_PASSWORD:?generate with openssl rand -hex 32}
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - REDIS_PASSWORD=${REDIS_PASSWORD:?generate with openssl rand -hex 32}
+      - DISABLE_EMBEDDED_PSQL=true
+      - DISABLE_EMBEDDED_REDIS=true
+      - BASEROW_AMOUNT_OF_WORKERS=${BASEROW_AMOUNT_OF_WORKERS:-1}
+      - SYNC_TEMPLATES_ON_STARTUP=${SYNC_TEMPLATES_ON_STARTUP:-true}
+      # Any non-empty value turns SMTP, TLS or SSL on
+      - EMAIL_SMTP=${EMAIL_SMTP:-}
+      - EMAIL_SMTP_HOST=${EMAIL_SMTP_HOST:-}
+      - EMAIL_SMTP_PORT=${EMAIL_SMTP_PORT:-587}
+      - EMAIL_SMTP_USER=${EMAIL_SMTP_USER:-}
+      - EMAIL_SMTP_PASSWORD=${EMAIL_SMTP_PASSWORD:-}
+      - EMAIL_SMTP_USE_TLS=${EMAIL_SMTP_USE_TLS:-}
+      - EMAIL_SMTP_USE_SSL=${EMAIL_SMTP_USE_SSL:-}
+      - FROM_EMAIL=${FROM_EMAIL:-no-reply@localhost}
+    volumes:
+      # Uploaded files and Caddy state
+      - ./data/baserow:/baserow/data
+    healthcheck:
+      # Same check as the image, with time for the first-run migrations
+      test:
+        [
+          'CMD',
+          '/bin/bash',
+          '/baserow/backend/docker/docker-entrypoint.sh',
+          'backend-healthcheck',
+        ]
+      interval: 30s
+      timeout: 15s
+      retries: 5
+      start_period: 10m
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  db:
+    # Stay on Postgres 15, the Baserow image ships version 15 client tools for backups
+    image: pgvector/pgvector:0.8.7-pg15
+    restart: unless-stopped
+    environment:
+      - POSTGRES_USER=${DATABASE_USER:-baserow}
+      - POSTGRES_PASSWORD=${DATABASE_PASSWORD:?generate with openssl rand -hex 32}
+      - POSTGRES_DB=${DATABASE_NAME:-baserow}
+    volumes:
+      - ./data/postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:8-alpine
+    restart: unless-stopped
+    command:
+      - redis-server
+      - --requirepass
+      - ${REDIS_PASSWORD:?generate with openssl rand -hex 32}
+    environment:
+      # Lets redis-cli authenticate in the healthcheck
+      - REDISCLI_AUTH=${REDIS_PASSWORD:?generate with openssl rand -hex 32}
+    volumes:
+      - ./data/redis:/data
+    healthcheck:
+      test: redis-cli ping | grep -q PONG
+      interval: 10s
+      timeout: 5s
+      retries: 10
