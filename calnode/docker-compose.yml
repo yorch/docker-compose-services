@@ -1,0 +1,49 @@
+services:
+  calnode:
+    image: ghcr.io/calnode/calnode:${CALNODE_VERSION:-0.14.0}
+    restart: unless-stopped
+    environment:
+      - BASE_URL=${BASE_URL:?set the public URL, for example http://localhost:3000}
+      # Required: the keys that seal stored secrets. Without one the app writes a key
+      # file beside the database, which backups do not include.
+      - CALNODE_ENCRYPTION_KEY=${CALNODE_ENCRYPTION_KEY:?generate with openssl rand -hex 32}
+      - CALNODE_RECOVERY_SECRET=${CALNODE_RECOVERY_SECRET:?generate with openssl rand -hex 32}
+      # Email. Booking confirmations are not sent until a host is set here or in
+      # Settings > Email.
+      - EMAIL_SMTP_HOST=${EMAIL_SMTP_HOST:-}
+      - EMAIL_SMTP_PORT=${EMAIL_SMTP_PORT:-587}
+      - EMAIL_SMTP_USER=${EMAIL_SMTP_USER:-}
+      - EMAIL_SMTP_PASS=${EMAIL_SMTP_PASS:-}
+      - EMAIL_SMTP_STARTTLS=${EMAIL_SMTP_STARTTLS:-true}
+      - EMAIL_SMTP_TLS=${EMAIL_SMTP_TLS:-false}
+      - EMAIL_FROM_ADDRESS=${EMAIL_FROM_ADDRESS:-bookings@localhost}
+      - EMAIL_FROM_NAME=${EMAIL_FROM_NAME:-Calnode}
+      # Calendar sign-in. Each can also be set in the admin settings.
+      - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID:-}
+      - GOOGLE_CLIENT_SECRET=${GOOGLE_CLIENT_SECRET:-}
+      - MICROSOFT_CLIENT_ID=${MICROSOFT_CLIENT_ID:-}
+      - MICROSOFT_CLIENT_SECRET=${MICROSOFT_CLIENT_SECRET:-}
+      - MICROSOFT_TENANT=${MICROSOFT_TENANT:-common}
+      # Continuous SQLite backup to S3-compatible storage, off while the URL is empty
+      - LITESTREAM_REPLICA_URL=${LITESTREAM_REPLICA_URL:-}
+      - LITESTREAM_ACCESS_KEY_ID=${LITESTREAM_ACCESS_KEY_ID:-}
+      - LITESTREAM_SECRET_ACCESS_KEY=${LITESTREAM_SECRET_ACCESS_KEY:-}
+      - LITESTREAM_ENDPOINT=${LITESTREAM_ENDPOINT:-}
+      - LITESTREAM_REGION=${LITESTREAM_REGION:-}
+    volumes:
+      # SQLite database
+      - ./data:/data
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'wget',
+          '-q',
+          '-O',
+          '/dev/null',
+          'http://localhost:3000/healthz',
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 60s

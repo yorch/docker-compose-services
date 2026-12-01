@@ -94,6 +94,7 @@ yarn update-readme   # regenerate the services table below
 | [Auto Update](./auto-update)                     | Automated Docker container updater that monitors and updates running containers.                                                        |
 | [Baserow](./baserow)                             | Open-source no-code database and application builder, an alternative to Airtable.                                                       |
 | [Cal Diy](./cal-diy)                             | Self-hosted scheduling and booking pages, the MIT-licensed community edition of Cal.com.                                                |
+| [Calnode](./calnode)                             | Lean, self-hostable scheduling and booking pages: a single Go binary with SQLite, an alternative to Calendly and Cal.com.               |
 | [Couchdb](./couchdb)                             | Apache CouchDB - a NoSQL document database with HTTP API and built-in replication.                                                      |
 | [Countly](./countly)                             | Product analytics platform for mobile, web, and desktop applications.                                                                   |
 | [Datalust Seq](./datalust-seq)                   | Centralized structured log server with powerful search and analysis capabilities.                                                       |
