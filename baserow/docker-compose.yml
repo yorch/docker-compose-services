@@ -67,7 +67,7 @@ services:
       retries: 10
 
   redis:
-    image: redis:8.12.0-alpine
+    image: redis:8-alpine
     restart: unless-stopped
     command:
       - redis-server
