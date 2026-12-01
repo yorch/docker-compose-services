@@ -1,0 +1,28 @@
+services:
+  baserow:
+    environment:
+      # Traefik terminates TLS in front of the Caddy server inside the image. Caddy
+      # keeps the X-Forwarded-Proto header only from proxies it trusts.
+      BASEROW_ENABLE_SECURE_PROXY_SSL_HEADER: 'yes'
+      BASEROW_CADDY_GLOBAL_CONF: |-
+        servers {
+          trusted_proxies static private_ranges
+        }
+    networks:
+      - default
+      - traefik
+    labels:
+      - 'traefik.enable=true'
+      - 'traefik.docker.network=traefik'
+      # Service
+      - 'traefik.http.services.baserow.loadbalancer.server.port=80'
+      # HTTPS Host
+      - 'traefik.http.routers.baserow.rule=Host(`${DOMAIN}`)'
+      - 'traefik.http.routers.baserow.entrypoints=websecure'
+      - 'traefik.http.routers.baserow.tls=true'
+      - 'traefik.http.routers.baserow.tls.certResolver=webcert'
+      - 'traefik.http.routers.baserow.service=baserow'
+
+networks:
+  traefik:
+    external: true
