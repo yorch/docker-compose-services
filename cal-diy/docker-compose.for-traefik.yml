@@ -1,0 +1,20 @@
+services:
+  calcom:
+    networks:
+      - default
+      - traefik
+    labels:
+      - 'traefik.enable=true'
+      - 'traefik.docker.network=traefik'
+      # Service
+      - 'traefik.http.services.cal-diy.loadbalancer.server.port=3000'
+      # HTTPS Host
+      - 'traefik.http.routers.cal-diy.rule=Host(`${DOMAIN}`)'
+      - 'traefik.http.routers.cal-diy.entrypoints=websecure'
+      - 'traefik.http.routers.cal-diy.tls=true'
+      - 'traefik.http.routers.cal-diy.tls.certResolver=webcert'
+      - 'traefik.http.routers.cal-diy.service=cal-diy'
+
+networks:
+  traefik:
+    external: true

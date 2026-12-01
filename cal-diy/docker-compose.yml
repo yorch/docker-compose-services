@@ -1,0 +1,56 @@
+services:
+  calcom:
+    # Community build: upstream publishes no cal.diy image. Pinned by digest, see README.
+    image: ${CALDIY_IMAGE:-opencalcommunity/cal.diy:v7.0.1@sha256:41905bbf4a1a627d1d3e5df11bef21a6d9327914446b423c17a4e0977cf30c5a}
+    restart: unless-stopped
+    environment:
+      - NEXT_PUBLIC_WEBAPP_URL=${NEXT_PUBLIC_WEBAPP_URL:?set the public URL, for example http://localhost:3000}
+      - NEXTAUTH_URL=${NEXTAUTH_URL:-${NEXT_PUBLIC_WEBAPP_URL}/api/auth}
+      - NEXTAUTH_SECRET=${NEXTAUTH_SECRET:?generate with openssl rand -hex 32}
+      # Must be exactly 32 characters, so hex 16 rather than hex 32
+      - CALENDSO_ENCRYPTION_KEY=${CALENDSO_ENCRYPTION_KEY:?generate with openssl rand -hex 16}
+      # Both are required even without a scheduler. An unset value can be matched by a
+      # crafted request to the /api/cron endpoints.
+      - CRON_API_KEY=${CRON_API_KEY:?generate with openssl rand -hex 32}
+      - CRON_SECRET=${CRON_SECRET:?generate with openssl rand -hex 32}
+      - DATABASE_HOST=db:5432
+      - DATABASE_URL=postgresql://${POSTGRES_USER:-calcom}:${POSTGRES_PASSWORD:?generate with openssl rand -hex 32}@db:5432/${POSTGRES_DB:-calcom}
+      - DATABASE_DIRECT_URL=postgresql://${POSTGRES_USER:-calcom}:${POSTGRES_PASSWORD:?generate with openssl rand -hex 32}@db:5432/${POSTGRES_DB:-calcom}
+      - NEXT_PUBLIC_DISABLE_SIGNUP=${NEXT_PUBLIC_DISABLE_SIGNUP:-true}
+      - CALCOM_TELEMETRY_DISABLED=${CALCOM_TELEMETRY_DISABLED:-1}
+      - EMAIL_FROM=${EMAIL_FROM:-}
+      - EMAIL_FROM_NAME=${EMAIL_FROM_NAME:-Cal.diy}
+      - EMAIL_SERVER_HOST=${EMAIL_SERVER_HOST:-}
+      - EMAIL_SERVER_PORT=${EMAIL_SERVER_PORT:-587}
+      - EMAIL_SERVER_USER=${EMAIL_SERVER_USER:-}
+      - EMAIL_SERVER_PASSWORD=${EMAIL_SERVER_PASSWORD:-}
+      - GOOGLE_API_CREDENTIALS=${GOOGLE_API_CREDENTIALS:-}
+      - GOOGLE_LOGIN_ENABLED=${GOOGLE_LOGIN_ENABLED:-false}
+      - TZ=UTC
+    healthcheck:
+      test:
+        ['CMD', 'wget', '-q', '--spider', 'http://localhost:3000/api/version']
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      # First start runs the database migrations and seeds the app store
+      start_period: 5m
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:18.7-alpine
+    restart: unless-stopped
+    environment:
+      - POSTGRES_USER=${POSTGRES_USER:-calcom}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:?generate with openssl rand -hex 32}
+      - POSTGRES_DB=${POSTGRES_DB:-calcom}
+    volumes:
+      # Postgres 18+ mounts the parent directory, not .../data
+      - ./data/postgres:/var/lib/postgresql
+    healthcheck:
+      test: pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"
+      interval: 10s
+      timeout: 5s
+      retries: 10
