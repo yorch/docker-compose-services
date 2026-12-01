@@ -140,6 +140,7 @@ is_generatable() {
     # characters - hex32 satisfies that (64 chars, [0-9a-f]).
     HASURA_GRAPHQL_ADMIN_SECRET | SUPERTOKENS_API_KEY) return 0 ;;
     LANGFUSE_S3_SECRET_KEY | LANGFUSE_CLICKHOUSE_PASSWORD | LANGFUSE_REDIS_AUTH) return 0 ;;
+    CALENDSO_ENCRYPTION_KEY | CRON_API_KEY) return 0 ;;
   esac
   return 1
 }
@@ -220,6 +221,7 @@ is_placeholder() {
 # catastrophic to get wrong, so this script never touches it.
 NEVER_ROTATE=(
   "N8N_ENCRYPTION_KEY"
+  "CALENDSO_ENCRYPTION_KEY"
 )
 
 # Is this key one the script must not rotate even on a fresh install?
@@ -294,8 +296,11 @@ set_from_env() {
 # embedded in DSNs and URLs, where base64's / and + are not safe and would need
 # percent-encoding.
 generate() {
-  local key="$1"
-  VALUE="$(openssl rand -hex 32)"
+  local key="$1" bytes=32
+  # Cal.diy uses this value's characters directly as an AES-256 key, so it has
+  # to be exactly 32 characters long.
+  [ "${key}" = CALENDSO_ENCRYPTION_KEY ] && bytes=16
+  VALUE="$(openssl rand -hex "${bytes}")"
   export VALUE
   set_from_env "${key}"
   unset VALUE

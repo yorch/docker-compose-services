@@ -92,6 +92,7 @@ yarn update-readme   # regenerate the services table below
 | [Anything Llm](./anything-llm)                   | An all-in-one AI application for local LLM chat with documents, embedding, and vector database management.                              |
 | [Atuin](./atuin)                                 | Self-hosted sync server for Atuin, the end-to-end encrypted shell history tool.                                                         |
 | [Auto Update](./auto-update)                     | Automated Docker container updater that monitors and updates running containers.                                                        |
+| [Cal Diy](./cal-diy)                             | Self-hosted scheduling and booking pages, the MIT-licensed community edition of Cal.com.                                                |
 | [Couchdb](./couchdb)                             | Apache CouchDB - a NoSQL document database with HTTP API and built-in replication.                                                      |
 | [Countly](./countly)                             | Product analytics platform for mobile, web, and desktop applications.                                                                   |
 | [Datalust Seq](./datalust-seq)                   | Centralized structured log server with powerful search and analysis capabilities.                                                       |

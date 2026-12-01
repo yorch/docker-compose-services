@@ -1,0 +1,34 @@
+services:
+  calcom:
+    ports:
+      - ${CALDIY_PORT:-3000}:3000
+
+  db:
+    ports:
+      - ${DEV_BIND_IP:-127.0.0.1}:5432:5432
+
+  # DB admin UI: dev only, never routed through Traefik (see AGENTS.md).
+  # Opt-in: starts only with `--profile studio`.
+  studio:
+    image: ${CALDIY_IMAGE:-opencalcommunity/cal.diy:v7.0.1@sha256:41905bbf4a1a627d1d3e5df11bef21a6d9327914446b423c17a4e0977cf30c5a}
+    profiles: [studio]
+    restart: unless-stopped
+    command:
+      - npx
+      - prisma
+      - studio
+      - --schema
+      - /calcom/packages/prisma/schema.prisma
+      - --browser
+      - none
+    environment:
+      - DATABASE_URL=postgresql://${POSTGRES_USER:-calcom}:${POSTGRES_PASSWORD:?generate with openssl rand -hex 32}@db:5432/${POSTGRES_DB:-calcom}
+      - DATABASE_DIRECT_URL=postgresql://${POSTGRES_USER:-calcom}:${POSTGRES_PASSWORD:?generate with openssl rand -hex 32}@db:5432/${POSTGRES_DB:-calcom}
+    # The image's own check probes the web app on 3000, which Studio does not serve
+    healthcheck:
+      disable: true
+    ports:
+      - ${DEV_BIND_IP:-127.0.0.1}:5555:5555
+    depends_on:
+      db:
+        condition: service_healthy
