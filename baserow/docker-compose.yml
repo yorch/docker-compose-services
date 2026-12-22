@@ -1,7 +1,7 @@
 services:
   baserow:
-    # All-in-one image (web app, API, workers, Caddy) using the external db and redis below
-    image: baserow/baserow:${BASEROW_VERSION:-2.4.3}
+    # All-in-one image (web app, API, workers, Caddy) built from the yorch/baserow fork
+    image: ${BASEROW_IMAGE:-ghcr.io/yorch/baserow/baserow}:${BASEROW_VERSION:-develop-latest}
     restart: unless-stopped
     environment:
       - BASEROW_PUBLIC_URL=${BASEROW_PUBLIC_URL:?set the public URL, for example http://localhost:3080}
