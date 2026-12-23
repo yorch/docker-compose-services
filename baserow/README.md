@@ -15,6 +15,10 @@ The image comes from the [yorch/baserow](https://github.com/yorch/baserow) fork 
 fork publishes `develop-latest` from `main` and version tags on release tags. If the
 packages are private, log in first with `docker login ghcr.io`.
 
+The rolling `develop-latest` image is `linux/amd64`; the compose file pins that
+platform, so on Apple Silicon Docker runs it through emulation. Expect the first
+startup migrations to be slow, while later starts are normal.
+
 ```bash
 # Creates .env and generates the secrets
 ../setup-env.sh baserow
