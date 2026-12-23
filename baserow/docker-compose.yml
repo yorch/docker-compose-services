@@ -2,6 +2,9 @@ services:
   baserow:
     # All-in-one image (web app, API, workers, Caddy) built from the yorch/baserow fork
     image: ${BASEROW_IMAGE:-ghcr.io/yorch/baserow/baserow}:${BASEROW_VERSION:-develop-latest}
+    # The rolling fork images are built for linux/amd64. Docker Desktop emulates
+    # amd64 on Apple Silicon, so the service also works on arm64 hosts.
+    platform: linux/amd64
     restart: unless-stopped
     environment:
       - BASEROW_PUBLIC_URL=${BASEROW_PUBLIC_URL:?set the public URL, for example http://localhost:3080}
