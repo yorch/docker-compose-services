@@ -132,15 +132,6 @@ services:
       - 'com.centurylinklabs.watchtower.enable=true'
       - 'com.centurylinklabs.watchtower.scope=${WATCHTOWER_SCOPE}'
 
-  adminer:
-    image: adminer:latest
-    restart: unless-stopped
-    depends_on:
-      - db
-    labels:
-      - 'com.centurylinklabs.watchtower.enable=true'
-      - 'com.centurylinklabs.watchtower.scope=${WATCHTOWER_SCOPE}'
-
   redisinsight:
     image: redis/redisinsight:latest
     restart: unless-stopped
